@@ -67,10 +67,31 @@ For a still image, pass the image path. For a webcam, pass its index, usually `0
 
 ## Deploy on the Raspberry Pi
 
-Clone this repository on the Pi; it already includes the trained weights, so you do not need to copy the dataset or training run. Install the Pi camera/OpenCV system packages appropriate for its Raspberry Pi OS, and install Ultralytics in a compatible Python environment. From the project directory on the Pi, run:
+Use **64-bit Raspberry Pi OS Bookworm or newer**. For the live preview window, use the Desktop edition. The trained `ship_model.pt` is included in this repository (about 6 MB); the training dataset and training-PC GPU setup are not needed on the Pi.
+
+Install the system camera support and create a virtual environment that can see Raspberry Pi's system-installed Picamera2 package:
 
 ```bash
-python3 ship_detect.py --model ship_model.pt --imgsz 320 --conf 0.15
+sudo apt update
+sudo apt install -y git python3-full python3-venv python3-picamera2
+git clone https://github.com/8bitToad/shipdetect.git
+cd shipdetect
+python3 -m venv --system-site-packages .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
 ```
 
-The script uses Picamera2 when available; otherwise it falls back to webcam 0. A Pi 4 can be slow; lower `--imgsz` to 320 or 416 if necessary. Verify detection speed and accuracy on recorded footage before relying on live operation.
+For a Raspberry Pi camera, confirm it is connected and working:
+
+```bash
+rpicam-hello -t 5000
+```
+
+Then start detection from the Pi desktop:
+
+```bash
+python ship_detect.py --model ship_model.pt --imgsz 320 --conf 0.15
+```
+
+The default camera source uses Picamera2 when available; otherwise it falls back to USB webcam 0. To select a USB webcam explicitly, run `python ship_detect.py 0 --model ship_model.pt --imgsz 320 --conf 0.15`. Press `q` to quit. A Pi 4 can be slow; use `--imgsz 320` for a faster starting point, or try 416 for more detail at the cost of speed. Accuracy on cruise ships and small boats may be lower than on cargo ships, so test with the actual camera and vessels before relying on it.
