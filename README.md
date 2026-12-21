@@ -12,7 +12,12 @@ YOLOv8-based ship detection for laptop testing and Raspberry Pi camera inference
 
 The dataset, virtual environment, and generated training runs are intentionally not in Git. The dataset is large and must be obtained separately; see [DATASET_ATTRIBUTION.md](DATASET_ATTRIBUTION.md).
 
-## Setup on the training PC
+## Optional: retrain on an NVIDIA PC
+
+Only follow this section if you want to train a new model. The commands below
+match the RTX 3060 training PC used for this project. To run the already-trained
+`ship_model.pt` on a Raspberry Pi, skip this section and the dataset download;
+follow [Deploy on the Raspberry Pi](#deploy-on-the-raspberry-pi) instead.
 
 Use Python 3.10–3.13 and a recent NVIDIA driver. In PowerShell from the cloned project folder:
 
@@ -31,7 +36,7 @@ Check that PyTorch can see the RTX 3060:
 python -c "import torch; print(torch.cuda.is_available(), torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'CUDA unavailable')"
 ```
 
-If CUDA is unavailable, install the CUDA-enabled PyTorch build using the official selector at https://pytorch.org/get-started/locally/, then rerun the check. Do not start a long training run until it reports the RTX 3060.
+If CUDA is unavailable, install the CUDA-enabled PyTorch build using the official selector at https://pytorch.org/get-started/locally/, then rerun the check. Do not start a long training run until it reports your NVIDIA GPU.
 
 ## Get the training dataset
 
