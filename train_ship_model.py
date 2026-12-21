@@ -73,7 +73,15 @@ def main():
         exist_ok=True,
         patience=15,
     )
-    print(f"\nTraining finished. Weights: {PROJECT_DIR / 'runs/detect/ship/weights/best.pt'}")
+    weights_dir = PROJECT_DIR / "runs" / "detect" / "ship" / "weights"
+    best_weights = weights_dir / "best.pt"
+    for weights_path in (best_weights, weights_dir / "last.pt"):
+        trained_model = YOLO(str(weights_path))
+        trained_model.model.names = {0: "ship"}
+        trained_model.save(weights_path)
+        if weights_path == best_weights:
+            trained_model.save(PROJECT_DIR / "ship_model.pt")
+    print(f"\nTraining finished. Weights: {best_weights}")
 
 
 if __name__ == "__main__":
