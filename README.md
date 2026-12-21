@@ -12,6 +12,36 @@ YOLOv8-based ship detection for laptop testing and Raspberry Pi camera inference
 
 The dataset, virtual environment, and generated training runs are intentionally not in Git. The dataset is large and must be obtained separately; see [DATASET_ATTRIBUTION.md](DATASET_ATTRIBUTION.md).
 
+## Use the included model (skip training)
+
+The trained `ship_model.pt` is already included in this repository. You do not
+need the training dataset, an NVIDIA GPU, or to run `train_ship_model.py` just
+to detect ships.
+
+1. Clone the repository:
+
+   ```bash
+   git clone https://github.com/8bitToad/shipdetect.git
+   cd shipdetect
+   ```
+
+2. To run it on a Raspberry Pi camera, follow the complete
+   [Raspberry Pi walkthrough](#deploy-on-the-raspberry-pi) below. It installs
+   the dependencies and runs detection with the included model.
+3. To test it on a PC, use Python 3.10–3.13 and install the dependencies in a
+   virtual environment. In PowerShell from the project folder:
+
+   ```powershell
+   py -3.12 -m venv .venv
+   .venv\Scripts\Activate.ps1
+   python -m pip install --upgrade pip
+   pip install -r requirements.txt
+   python ship_detect.py path\to\ship_video.mp4 --model ship_model.pt --imgsz 640 --conf 0.15
+   ```
+
+   For a webcam, use `0` instead of the video path. No training or CUDA setup
+   is needed for this inference test.
+
 ## Optional: retrain on an NVIDIA PC
 
 Only follow this section if you want to train a new model. The commands below
