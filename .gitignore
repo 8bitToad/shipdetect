@@ -5,9 +5,14 @@ __pycache__/
 *.py[cod]
 *.cache
 
-# Downloaded training data and generated training runs (large; fetch locally)
+# Downloaded training data, model files, and generated training runs
 /datasets/
 /runs/
+/buoy_model.pt
+/yolov8n.pt
+
+# Processed competition recordings
+/recordings/
 
 # Editor and OS files
 .vscode/
