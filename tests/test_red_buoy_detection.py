@@ -1,3 +1,6 @@
+from pathlib import Path
+import subprocess
+import sys
 import unittest
 
 import cv2
@@ -7,6 +10,20 @@ from red_buoy_detection import detect_red_buoys
 
 
 class DetectRedBuoysTests(unittest.TestCase):
+    def test_cli_is_buoy_only_and_does_not_need_the_ship_model(self):
+        script = Path(__file__).resolve().parents[1] / "ship_detect.py"
+        result = subprocess.run(
+            [sys.executable, str(script), "--help"],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+
+        self.assertIn("--min-buoy-area", result.stdout)
+        self.assertNotIn("--model", result.stdout)
+        self.assertNotIn("--conf", result.stdout)
+        self.assertNotIn("--all-classes", result.stdout)
+
     def test_detects_red_regions_and_ignores_other_colors_and_tiny_noise(self):
         frame = np.zeros((120, 160, 3), dtype=np.uint8)
         cv2.circle(frame, (40, 60), 12, (0, 0, 255), -1)
