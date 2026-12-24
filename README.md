@@ -5,6 +5,7 @@ YOLOv8-based ship detection for laptop testing and Raspberry Pi camera inference
 ## Included
 
 - `ship_detect.py` — image/video/webcam/Pi camera detection with bounding boxes.
+- `red_buoy_detection.py` — HSV color-based red-region detection used by the live pipeline.
 - `train_ship_model.py` — fine-tunes YOLOv8n and merges ship categories into one `ship` class.
 - `yolov8n.pt` — starting weights for fine-tuning.
 - `ship_model.pt` — trained ship detector, ready for testing and Raspberry Pi inference.
@@ -130,3 +131,10 @@ python ship_detect.py --model ship_model.pt --imgsz 320 --conf 0.15
 ```
 
 The default camera source uses Picamera2 when available; otherwise it falls back to USB webcam 0. To select a USB webcam explicitly, run `python ship_detect.py 0 --model ship_model.pt --imgsz 320 --conf 0.15`. Press `q` to quit. A Pi 4 can be slow; use `--imgsz 320` for a faster starting point, or try 416 for more detail at the cost of speed. Accuracy on cruise ships and small boats may be lower than on cargo ships, so test with the actual camera and vessels before relying on it.
+
+The detector also marks sufficiently large red regions as `Red buoy`; tune the
+pixel-area cutoff with `--min-buoy-area` (default: 40). This is a color
+heuristic, not a trained buoy classifier: red boat parts, markers, and
+reflections can be false positives, while dim or partially obscured buoys can
+be missed. Validate and tune it with footage from the competition camera. It
+only identifies candidate regions and does not steer or avoid obstacles.

@@ -2,6 +2,8 @@ import argparse
 from pathlib import Path
 
 import cv2
+from red_buoy_detection import detect_red_buoys
+
 try:
     from ultralytics import YOLO
 except ImportError as exc:
@@ -17,7 +19,7 @@ SHIP_LABELS = {"boat", "ship", "ships", "vessel", "watercraft"}
 
 def parse_args():
     parser = argparse.ArgumentParser(
-        description="Detect boats/ships in an image, video, laptop webcam, or Pi camera."
+        description="Detect ships and red buoys in images, videos, and camera feeds."
     )
     parser.add_argument(
         "source",
@@ -41,6 +43,10 @@ def parse_args():
         "--all-classes", action="store_true",
         help="show all model classes for debugging instead of filtering to boat/ship labels",
     )
+    parser.add_argument(
+        "--min-buoy-area", type=int, default=40,
+        help="minimum red region area in pixels to mark as a buoy (default: 40)",
+    )
     return parser.parse_args()
 
 
@@ -50,6 +56,8 @@ def main():
         raise SystemExit("--conf must be between 0 and 1")
     if args.imgsz < 32:
         raise SystemExit("--imgsz must be at least 32")
+    if args.min_buoy_area < 1:
+        raise SystemExit("--min-buoy-area must be at least 1")
 
     model_path = Path(args.model).expanduser()
     if not model_path.is_absolute():
@@ -80,6 +88,7 @@ def main():
     camera = None
 
     def annotate(frame):
+        buoy_boxes = detect_red_buoys(frame, min_area=args.min_buoy_area)
         predictions = model.predict(
             source=frame,
             classes=class_filter,
@@ -97,9 +106,15 @@ def main():
                 frame, text, (x1, max(y1 - 8, 18)),
                 cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 0), 2,
             )
-        if len(predictions.boxes) == 0:
+        for x, y, width, height in buoy_boxes:
+            cv2.rectangle(frame, (x, y), (x + width, y + height), (0, 0, 255), 2)
             cv2.putText(
-                frame, "No ships detected", (12, 28),
+                frame, "Red buoy", (x, max(y - 8, 18)),
+                cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 0, 255), 2,
+            )
+        if len(predictions.boxes) == 0 and not buoy_boxes:
+            cv2.putText(
+                frame, "No ships or red buoys detected", (12, 28),
                 cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 200, 255), 2,
             )
         return frame
@@ -110,7 +125,7 @@ def main():
         image = cv2.imread(str(image_path))
         if image is None:
             raise SystemExit(f"Could not open image: {image_path}")
-        cv2.imshow("Ship Detection", annotate(image))
+        cv2.imshow("Ship and Buoy Detection", annotate(image))
         cv2.waitKey(0)
         cv2.destroyAllWindows()
         return
@@ -151,7 +166,7 @@ def main():
             ok, frame = read_frame()
             if not ok:
                 break
-            cv2.imshow("Ship Detection", annotate(frame))
+            cv2.imshow("Ship and Buoy Detection", annotate(frame))
             if cv2.waitKey(1) & 0xFF == ord("q"):
                 break
     finally:
